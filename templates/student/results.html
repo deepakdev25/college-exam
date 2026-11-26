@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}My Results - College Exam Portal{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>📊 My Results</h1>
+            <p class="text-muted">All your test attempts and scores</p>
+        </div>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline">← Dashboard</a>
+    </div>
+
+    {% if attempts %}
+    <!-- Summary Stats -->
+    <div class="stats-row">
+        <div class="stat-mini">
+            <div class="stat-number">{{ attempts|length }}</div>
+            <div class="stat-label">Tests Taken</div>
+        </div>
+        <div class="stat-mini">
+            {% set ns = namespace(total_pct=0) %}
+            {% for a in attempts %}{% set ns.total_pct = ns.total_pct + a.percentage() %}{% endfor %}
+            {% set avg = ns.total_pct / attempts|length %}
+            <div class="stat-number">{{ "%.1f"|format(avg) }}%</div>
+            <div class="stat-label">Avg. Score</div>
+        </div>
+        <div class="stat-mini">
+            {% set best = attempts|max(attribute='score') %}
+            <div class="stat-number">{{ best.score }}/{{ best.total_marks }}</div>
+            <div class="stat-label">Best Score</div>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Test Name</th>
+                    <th>Subject</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                    <th>Date Submitted</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attempt in attempts %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ attempt.test.title }}</strong></td>
+                    <td>{{ attempt.test.subject }}</td>
+                    <td>{{ attempt.score }} / {{ attempt.total_marks }}</td>
+                    <td>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: {{ attempt.percentage() }}%"></div>
+                            <span>{{ attempt.percentage() }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="grade-badge grade-{{ attempt.grade() }}">{{ attempt.grade() }}</span>
+                    </td>
+                    <td>{{ attempt.submitted_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    <td>
+                        <a href="{{ url_for('view_result', attempt_id=attempt.id) }}" class="btn btn-sm btn-primary">
+                            Review
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No Results Yet</h3>
+        <p>You haven't attempted any tests. Go take your first exam!</p>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary">View Available Tests →</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ attempt.test.title }} - Result{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>📋 Result: {{ attempt.test.title }}</h1>
+            <p class="text-muted">{{ attempt.test.subject }}</p>
+        </div>
+        <a href="{{ url_for('student_results') }}" class="btn btn-outline">← My Results</a>
+    </div>
+
+    <!-- Score Card -->
+    <div class="result-scorecard">
+        <div class="score-circle-container">
+            <div class="score-circle {% if attempt.percentage() >= 60 %}score-pass{% else %}score-fail{% endif %}">
+                <div class="score-big">{{ attempt.score }}</div>
+                <div class="score-divider">/</div>
+                <div class="score-total">{{ attempt.total_marks }}</div>
+            </div>
+        </div>
+
+        <div class="result-details">
+            <div class="result-detail-item">
+                <div class="result-detail-label">Percentage</div>
+                <div class="result-detail-value">{{ attempt.percentage() }}%</div>
+            </div>
+            <div class="result-detail-item">
+                <div class="result-detail-label">Grade</div>
+                <div class="result-detail-value grade-badge grade-{{ attempt.grade() }} grade-lg">
+                    {{ attempt.grade() }}
+                </div>
+            </div>
+            <div class="result-detail-item">
+                <div class="result-detail-label">Status</div>
+                <div class="result-detail-value">
+                    {% if attempt.percentage() >= 40 %}
+                        <span class="badge badge-active">✅ PASS</span>
+                    {% else %}
+                        <span class="badge badge-fail">❌ FAIL</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="result-detail-item">
+                <div class="result-detail-label">Submitted At</div>
+                <div class="result-detail-value">{{ attempt.submitted_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Answer Review Section -->
+    <section class="section">
+        <h2 class="section-heading">📝 Answer Review</h2>
+
+        <div class="answer-review">
+            {% for answer in answers %}
+            <div class="answer-card {% if answer.is_correct %}answer-correct{% elif answer.chosen_option %}answer-wrong{% else %}answer-skipped{% endif %}">
+                <div class="answer-header">
+                    <span class="q-number">Q{{ loop.index }}</span>
+                    <span class="answer-status">
+                        {% if answer.is_correct %}
+                            ✅ Correct (+{{ answer.question.marks }} mark)
+                        {% elif answer.chosen_option %}
+                            ❌ Wrong (0 marks)
+                        {% else %}
+                            ⬜ Skipped (0 marks)
+                        {% endif %}
+                    </span>
+                </div>
+                <p class="question-text">{{ answer.question.question_text }}</p>
+
+                <div class="options-review">
+                    {% for opt_letter, opt_text in [('A', answer.question.option_a), ('B', answer.question.option_b), ('C', answer.question.option_c), ('D', answer.question.option_d)] %}
+                    <div class="option-item
+                        {% if opt_letter == answer.question.correct_option %}option-correct{% endif %}
+                        {% if opt_letter == answer.chosen_option and not answer.is_correct %}option-selected-wrong{% endif %}">
+                        <span class="option-letter">{{ opt_letter }}</span>
+                        <span class="option-text">{{ opt_text }}</span>
+                        {% if opt_letter == answer.question.correct_option %}
+                            <span class="option-tag">✅ Correct Answer</span>
+                        {% endif %}
+                        {% if opt_letter == answer.chosen_option and not answer.is_correct %}
+                            <span class="option-tag">❌ Your Answer</span>
+                        {% endif %}
+                        {% if opt_letter == answer.chosen_option and answer.is_correct %}
+                            <span class="option-tag">✅ Your Answer</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

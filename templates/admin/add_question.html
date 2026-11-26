@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Add Question - {{ test.title }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>➕ Add MCQ Question</h1>
+            <p class="text-muted">Test: {{ test.title }} | Subject: {{ test.subject }}</p>
+        </div>
+        <a href="{{ url_for('manage_questions', test_id=test.id) }}" class="btn btn-outline">← Questions</a>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('add_question', test_id=test.id) }}">
+
+            <div class="form-group">
+                <label for="question_text">Question Text <span class="required">*</span></label>
+                <textarea id="question_text" name="question_text"
+                          placeholder="Type your question here..." required rows="3"></textarea>
+            </div>
+
+            <div class="options-form-section">
+                <h3>Answer Options</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="option_a">Option A <span class="required">*</span></label>
+                        <div class="option-input">
+                            <span class="option-prefix">A</span>
+                            <input type="text" id="option_a" name="option_a"
+                                   placeholder="Enter option A" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="option_b">Option B <span class="required">*</span></label>
+                        <div class="option-input">
+                            <span class="option-prefix">B</span>
+                            <input type="text" id="option_b" name="option_b"
+                                   placeholder="Enter option B" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="option_c">Option C <span class="required">*</span></label>
+                        <div class="option-input">
+                            <span class="option-prefix">C</span>
+                            <input type="text" id="option_c" name="option_c"
+                                   placeholder="Enter option C" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="option_d">Option D <span class="required">*</span></label>
+                        <div class="option-input">
+                            <span class="option-prefix">D</span>
+                            <input type="text" id="option_d" name="option_d"
+                                   placeholder="Enter option D" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="correct_option">Correct Answer <span class="required">*</span></label>
+                    <select id="correct_option" name="correct_option" required>
+                        <option value="">-- Select Correct Option --</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="marks">Marks for this Question</label>
+                    <input type="number" id="marks" name="marks" value="1" min="1" max="10">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('manage_questions', test_id=test.id) }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" name="add_more" class="btn btn-outline">➕ Save & Add Another</button>
+                <button type="submit" class="btn btn-primary">✅ Save & Done</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

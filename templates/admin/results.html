@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}All Results - Admin{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>📊 All Test Results</h1>
+            <p class="text-muted">View results of all students across all tests</p>
+        </div>
+    </div>
+
+    {% if attempts %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>ID</th>
+                    <th>Test</th>
+                    <th>Subject</th>
+                    <th>Score</th>
+                    <th>%</th>
+                    <th>Grade</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attempt in attempts %}
+                <tr>
+                    <td><strong>{{ attempt.student.name }}</strong></td>
+                    <td><code>{{ attempt.student.student_id }}</code></td>
+                    <td>{{ attempt.test.title }}</td>
+                    <td>{{ attempt.test.subject }}</td>
+                    <td>{{ attempt.score }}/{{ attempt.total_marks }}</td>
+                    <td>{{ attempt.percentage() }}%</td>
+                    <td><span class="grade-badge grade-{{ attempt.grade() }}">{{ attempt.grade() }}</span></td>
+                    <td>{{ attempt.submitted_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <h3>No Results Yet</h3>
+        <p>No students have submitted any tests yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

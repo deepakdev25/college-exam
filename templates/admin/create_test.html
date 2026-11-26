@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Create Test - Admin{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>➕ Create New Test</h1>
+            <p class="text-muted">Fill in the details below to create a new exam</p>
+        </div>
+        <a href="{{ url_for('manage_tests') }}" class="btn btn-outline">← Back</a>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('create_test') }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title">Test Title <span class="required">*</span></label>
+                    <input type="text" id="title" name="title"
+                           placeholder="e.g. Mid-Term Mathematics Exam" required maxlength="200">
+                </div>
+                <div class="form-group">
+                    <label for="subject">Subject <span class="required">*</span></label>
+                    <input type="text" id="subject" name="subject"
+                           placeholder="e.g. Mathematics, Physics, CS" required maxlength="100">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description / Instructions</label>
+                <textarea id="description" name="description"
+                          placeholder="Enter test instructions for students (optional)"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="duration_min">Duration (minutes) <span class="required">*</span></label>
+                    <input type="number" id="duration_min" name="duration_min"
+                           placeholder="e.g. 60" required min="1" max="300" value="60">
+                    <small class="form-hint">How long students have to complete the test</small>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="start_time">Start Date & Time <span class="required">*</span></label>
+                    <input type="datetime-local" id="start_time" name="start_time" required>
+                    <small class="form-hint">When students can start attempting the test</small>
+                </div>
+                <div class="form-group">
+                    <label for="end_time">End Date & Time <span class="required">*</span></label>
+                    <input type="datetime-local" id="end_time" name="end_time" required>
+                    <small class="form-hint">When the test closes (no more submissions after this)</small>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('manage_tests') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">Create Test & Add Questions →</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Set default start time to now and end time to 2 hours from now
+const now = new Date();
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+document.getElementById('start_time').value = fmt(now);
+const twoHours = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+document.getElementById('end_time').value = fmt(twoHours);
+</script>
+{% endblock %}

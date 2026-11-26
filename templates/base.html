@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EduExam Pro{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    {% block head %}{% endblock %}
+</head>
+<body class="{% if current_user.is_authenticated %}app-layout{% endif %}">
+
+{% if current_user.is_authenticated %}
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="logo-text">
+                <span class="logo-title">EduExam</span>
+                <span class="logo-sub">Pro Portal</span>
+            </div>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <!-- User Profile Card in Sidebar -->
+    <div class="sidebar-profile">
+        <div class="profile-avatar">
+            {{ current_user.name[0].upper() }}
+        </div>
+        <div class="profile-info">
+            <span class="profile-name">{{ current_user.name }}</span>
+            <span class="profile-role {% if current_user.is_admin() %}role-admin{% else %}role-student{% endif %}">
+                {% if current_user.is_admin() %}
+                    <i class="fas fa-shield-alt"></i> Admin
+                {% else %}
+                    <i class="fas fa-user-graduate"></i> Student
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        {% if current_user.is_admin() %}
+        <div class="nav-section-label">Main</div>
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+            <i class="fas fa-th-large"></i><span>Dashboard</span>
+        </a>
+
+        <div class="nav-section-label">Management</div>
+        <a href="{{ url_for('manage_students') }}" class="nav-item {% if 'student' in request.endpoint %}active{% endif %}">
+            <i class="fas fa-users"></i><span>Students</span>
+        </a>
+        <a href="{{ url_for('manage_tests') }}" class="nav-item {% if 'test' in request.endpoint and 'result' not in request.endpoint %}active{% endif %}">
+            <i class="fas fa-file-alt"></i><span>Tests</span>
+        </a>
+
+        <div class="nav-section-label">Analytics</div>
+        <a href="{{ url_for('admin_results') }}" class="nav-item {% if request.endpoint == 'admin_results' %}active{% endif %}">
+            <i class="fas fa-chart-bar"></i><span>All Results</span>
+        </a>
+        {% else %}
+        <div class="nav-section-label">Main</div>
+        <a href="{{ url_for('student_dashboard') }}" class="nav-item {% if request.endpoint == 'student_dashboard' %}active{% endif %}">
+            <i class="fas fa-th-large"></i><span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('student_results') }}" class="nav-item {% if request.endpoint == 'student_results' %}active{% endif %}">
+            <i class="fas fa-trophy"></i><span>My Results</span>
+        </a>
+        {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="{{ url_for('logout') }}" class="nav-item logout-btn">
+            <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+<!-- ===== OVERLAY (mobile) ===== -->
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ===== MAIN AREA ===== -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+        <div class="topbar-right">
+            <div class="topbar-id">
+                <i class="fas fa-id-card"></i>
+                {{ current_user.student_id }}
+            </div>
+            <div class="topbar-clock" id="topbarClock"></div>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    <div class="flash-zone">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="toast toast-{{ category }}">
+                    <div class="toast-icon">
+                        {% if category == 'success' %}<i class="fas fa-check-circle"></i>
+                        {% elif category == 'danger' %}<i class="fas fa-times-circle"></i>
+                        {% elif category == 'warning' %}<i class="fas fa-exclamation-triangle"></i>
+                        {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                    </div>
+                    <span>{{ message }}</span>
+                    <button onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Page Content -->
+    <main class="page-main">
+{% else %}
+<!-- Non-authenticated pages (login, landing) -->
+<div class="flash-zone public-flash">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="toast toast-{{ category }}">
+                <div class="toast-icon">
+                    {% if category == 'success' %}<i class="fas fa-check-circle"></i>
+                    {% elif category == 'danger' %}<i class="fas fa-times-circle"></i>
+                    {% elif category == 'warning' %}<i class="fas fa-exclamation-triangle"></i>
+                    {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                </div>
+                <span>{{ message }}</span>
+                <button onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+{% if current_user.is_authenticated %}
+    </main>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

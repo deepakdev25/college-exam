@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — EduExam Pro{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dash-container">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="wb-left">
+            <div class="wb-avatar">{{ current_user.name[0].upper() }}</div>
+            <div>
+                <h2>Good {% set h = now.hour %}{% if h < 12 %}Morning{% elif h < 17 %}Afternoon{% else %}Evening{% endif %}, {{ current_user.name.split()[0] }}! 👋</h2>
+                <p>ID: <strong>{{ current_user.student_id }}</strong> &bull; Ready for your next exam?</p>
+            </div>
+        </div>
+        <a href="{{ url_for('student_results') }}" class="btn btn-outline-white">
+            <i class="fas fa-trophy"></i> View All Results
+        </a>
+    </div>
+
+    {% set active_tests = [] %}
+    {% set upcoming_tests = [] %}
+    {% for test in tests %}
+        {% if test.status() == 'Active' %}{% set _ = active_tests.append(test) %}
+        {% elif test.status() == 'Upcoming' %}{% set _ = upcoming_tests.append(test) %}
+        {% endif %}
+    {% endfor %}
+
+    <!-- Mini Stats -->
+    <div class="mini-stats-row">
+        <div class="mini-stat">
+            <div class="ms-icon" style="background:#ede9fe;color:#7c3aed"><i class="fas fa-file-alt"></i></div>
+            <div>
+                <div class="ms-num">{{ tests|length }}</div>
+                <div class="ms-lbl">Tests Available</div>
+            </div>
+        </div>
+        <div class="mini-stat">
+            <div class="ms-icon" style="background:#dcfce7;color:#16a34a"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <div class="ms-num">{{ attempted_ids|length }}</div>
+                <div class="ms-lbl">Tests Taken</div>
+            </div>
+        </div>
+        <div class="mini-stat">
+            <div class="ms-icon" style="background:#dbeafe;color:#1d4ed8"><i class="fas fa-clock"></i></div>
+            <div>
+                <div class="ms-num">{{ active_tests|length }}</div>
+                <div class="ms-lbl">Active Now</div>
+            </div>
+        </div>
+        <div class="mini-stat">
+            <div class="ms-icon" style="background:#fef3c7;color:#d97706"><i class="fas fa-star"></i></div>
+            <div>
+                {% if attempts %}
+                    {% set ns = namespace(best=0) %}
+                    {% for a in attempts %}
+                        {% if a.percentage() > ns.best %}{% set ns.best = a.percentage() %}{% endif %}
+                    {% endfor %}
+                    <div class="ms-num">{{ ns.best }}%</div>
+                {% else %}
+                    <div class="ms-num">—</div>
+                {% endif %}
+                <div class="ms-lbl">Best Score</div>
+            </div>
+        </div>
+    </div>
+
+    {% if active_tests %}
+    <div class="section-block">
+        <div class="section-header">
+            <div class="sh-title"><span class="live-dot"></span> Live Tests</div>
+        </div>
+        <div class="tests-grid">
+            {% for test in active_tests %}
+            <div class="test-card-new active-card">
+                <div class="tc-top">
+                    <span class="tc-subject">{{ test.subject }}</span>
+                    <span class="tc-status live">LIVE</span>
+                </div>
+                <h3 class="tc-title">{{ test.title }}</h3>
+                {% if test.description %}<p class="tc-desc">{{ test.description[:80] }}{% if test.description|length > 80 %}...{% endif %}</p>{% endif %}
+                <div class="tc-meta">
+                    <span><i class="fas fa-clock"></i> {{ test.duration_min }} min</span>
+                    <span><i class="fas fa-question-circle"></i> {{ test.questions|length }} Qs</span>
+                    <span><i class="fas fa-star"></i> {{ test.total_marks }} marks</span>
+                </div>
+                <div class="tc-deadline"><i class="fas fa-hourglass-end"></i> Ends {{ test.end_time.strftime('%d %b, %I:%M %p') }}</div>
+                <div class="tc-action">
+                    {% if test.id in attempted_ids %}
+                        <span class="badge-submitted"><i class="fas fa-check"></i> Submitted</span>
+                    {% else %}
+                        <a href="{{ url_for('start_exam', test_id=test.id) }}" class="btn btn-primary btn-full">
+                            <i class="fas fa-play"></i> Start Exam
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if upcoming_tests %}
+    <div class="section-block">
+        <div class="section-header">
+            <div class="sh-title"><i class="fas fa-calendar-alt" style="color:#1d4ed8"></i> Upcoming Tests</div>
+        </div>
+        <div class="tests-grid">
+            {% for test in upcoming_tests %}
+            <div class="test-card-new upcoming-card">
+                <div class="tc-top">
+                    <span class="tc-subject">{{ test.subject }}</span>
+                    <span class="tc-status upcoming">SOON</span>
+                </div>
+                <h3 class="tc-title">{{ test.title }}</h3>
+                <div class="tc-meta">
+                    <span><i class="fas fa-clock"></i> {{ test.duration_min }} min</span>
+                    <span><i class="fas fa-question-circle"></i> {{ test.questions|length }} Qs</span>
+                    <span><i class="fas fa-star"></i> {{ test.total_marks }} marks</span>
+                </div>
+                <div class="tc-deadline"><i class="fas fa-calendar"></i> Starts {{ test.start_time.strftime('%d %b, %I:%M %p') }}</div>
+                <div class="tc-action">
+                    <span class="text-muted" style="font-size:.85rem"><i class="fas fa-lock"></i> Not yet available</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not tests %}
+    <div class="empty-state-card">
+        <i class="fas fa-inbox"></i>
+        <h3>No Tests Available</h3>
+        <p>Your teacher hasn't published any tests yet. Check back soon!</p>
+    </div>
+    {% endif %}
+
+    <!-- Recent Results -->
+    {% if attempts %}
+    <div class="section-block">
+        <div class="section-header">
+            <div class="sh-title"><i class="fas fa-history" style="color:#7c3aed"></i> Recent Results</div>
+            <a href="{{ url_for('student_results') }}" class="sh-link">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="results-table-wrap">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Subject</th>
+                        <th>Score</th>
+                        <th>Progress</th>
+                        <th>Grade</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attempt in attempts %}
+                    <tr>
+                        <td><strong>{{ attempt.test.title }}</strong></td>
+                        <td><span class="subj-chip">{{ attempt.test.subject }}</span></td>
+                        <td class="score-cell">{{ attempt.score }}<span>/{{ attempt.total_marks }}</span></td>
+                        <td>
+                            <div class="prog-wrap">
+                                <div class="prog-bar"><div class="prog-fill" style="width:{{ attempt.percentage() }}%;background:{% if attempt.percentage()>=60 %}#22c55e{% elif attempt.percentage()>=40 %}#f59e0b{% else %}#ef4444{% endif %}"></div></div>
+                                <span>{{ attempt.percentage() }}%</span>
+                            </div>
+                        </td>
+                        <td><span class="grade-pill grade-{{ attempt.grade() }}">{{ attempt.grade() }}</span></td>
+                        <td class="text-muted">{{ attempt.submitted_at.strftime('%d %b %Y') }}</td>
+                        <td><a href="{{ url_for('view_result', attempt_id=attempt.id) }}" class="tbl-btn">Review <i class="fas fa-chevron-right"></i></a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

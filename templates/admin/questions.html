@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Questions - {{ test.title }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>📋 Questions: {{ test.title }}</h1>
+            <p class="text-muted">
+                {{ test.subject }} | {{ questions|length }} questions |
+                Total: {{ test.total_marks }} marks |
+                <span class="status-badge status-{{ test.status().lower() }}">{{ test.status() }}</span>
+            </p>
+        </div>
+        <div>
+            <a href="{{ url_for('add_question', test_id=test.id) }}" class="btn btn-primary">➕ Add Question</a>
+            <a href="{{ url_for('manage_tests') }}" class="btn btn-outline">← Tests</a>
+        </div>
+    </div>
+
+    <!-- Publish Warning -->
+    {% if not test.is_published and questions|length > 0 %}
+    <div class="info-banner">
+        💡 This test has <strong>{{ questions|length }}</strong> questions but is not published yet.
+        <a href="{{ url_for('publish_test', test_id=test.id) }}">Publish it now →</a>
+    </div>
+    {% endif %}
+
+    {% if questions %}
+    <div class="questions-list">
+        {% for question in questions %}
+        <div class="question-admin-card">
+            <div class="question-admin-header">
+                <span class="q-number">Question {{ loop.index }}</span>
+                <span class="q-marks-badge">{{ question.marks }} Mark{% if question.marks > 1 %}s{% endif %}</span>
+                <a href="{{ url_for('delete_question', question_id=question.id) }}"
+                   class="btn btn-sm btn-danger"
+                   onclick="return confirm('Delete this question?')">🗑️ Delete</a>
+            </div>
+            <p class="question-admin-text">{{ question.question_text }}</p>
+            <div class="admin-options">
+                {% for letter, text in [('A', question.option_a), ('B', question.option_b), ('C', question.option_c), ('D', question.option_d)] %}
+                <div class="admin-option {% if letter == question.correct_option %}admin-option-correct{% endif %}">
+                    <span class="option-letter">{{ letter }}</span>
+                    <span>{{ text }}</span>
+                    {% if letter == question.correct_option %}
+                        <span class="correct-tag">✅ Correct</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">❓</div>
+        <h3>No Questions Yet</h3>
+        <p>Add MCQ questions to this test.</p>
+        <a href="{{ url_for('add_question', test_id=test.id) }}" class="btn btn-primary">Add First Question →</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}{{ test.title }} - Exam{% endblock %}
+
+{% block head %}
+<style>
+    /* Hide sidebar and topbar during exam for distraction-free focus */
+    .sidebar, .topbar, .flash-zone, .sidebar-overlay { display: none !important; }
+    .main-wrapper { margin-left: 0 !important; }
+    .page-main { padding: 0 !important; max-width: 100% !important; }
+    body { background: #0f172a; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exam-wrapper">
+
+    <!-- Exam Header / Timer Bar -->
+    <div class="exam-topbar">
+        <div class="exam-info">
+            <h2>{{ test.title }}</h2>
+            <span class="exam-subject">{{ test.subject }}</span>
+        </div>
+        <div class="timer-block" id="timer-block">
+            <span class="timer-label">⏱️ Time Remaining</span>
+            <span class="timer-display" id="timer">--:--</span>
+        </div>
+        <div class="exam-meta-info">
+            <span>📝 {{ questions|length }} Questions</span>
+            <span>⭐ {{ test.total_marks }} Marks</span>
+        </div>
+    </div>
+
+    <!-- Warning Banner -->
+    <div class="exam-warning">
+        ⚠️ Do NOT refresh the page during the exam. Your time will keep counting down.
+        The exam auto-submits when time runs out.
+    </div>
+
+    <!-- Exam Form -->
+    <form method="POST"
+          action="{{ url_for('submit_exam', test_id=test.id, attempt_id=attempt.id) }}"
+          id="examForm">
+
+        <div class="exam-body">
+            <!-- Question Panel -->
+            <div class="questions-panel">
+                {% for question in questions %}
+                <div class="question-block" id="q{{ question.id }}">
+                    <div class="q-header">
+                        <span class="q-num">Question {{ loop.index }} of {{ questions|length }}</span>
+                        <span class="q-marks">{{ question.marks }} Mark{% if question.marks > 1 %}s{% endif %}</span>
+                    </div>
+                    <p class="q-text">{{ question.question_text }}</p>
+                    <div class="options-group">
+                        {% for letter, text in [('A', question.option_a), ('B', question.option_b), ('C', question.option_c), ('D', question.option_d)] %}
+                        <label class="option-label" id="label_{{ question.id }}_{{ letter }}"
+                               onclick="selectOption({{ question.id }}, '{{ letter }}')">
+                            <input type="radio"
+                                   name="question_{{ question.id }}"
+                                   value="{{ letter }}"
+                                   id="opt_{{ question.id }}_{{ letter }}"
+                                   onchange="markAnswered({{ question.id }})">
+                            <span class="option-box">{{ letter }}</span>
+                            <span class="option-txt">{{ text }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Right Panel: Question Navigator -->
+            <div class="navigator-panel">
+                <div class="nav-panel-header">
+                    <h4>Question Navigator</h4>
+                    <div class="nav-legend">
+                        <span class="nav-dot nav-answered"></span> Answered
+                        <span class="nav-dot nav-unanswered"></span> Not Answered
+                    </div>
+                </div>
+                <div class="nav-grid">
+                    {% for question in questions %}
+                    <button type="button"
+                            class="nav-btn" id="nav_{{ question.id }}"
+                            onclick="scrollToQuestion({{ question.id }})">
+                        {{ loop.index }}
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <div class="nav-summary">
+                    <p>Answered: <strong id="answered-count">0</strong>/{{ questions|length }}</p>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="button" class="btn btn-primary btn-full" onclick="confirmSubmit()">
+                    ✅ Submit Exam
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Confirm Submit Modal -->
+    <div class="modal-overlay" id="confirmModal" style="display:none;">
+        <div class="modal-box">
+            <h3>🤔 Submit Exam?</h3>
+            <p>Are you sure you want to submit? <strong id="modal-answered">0</strong> of
+               <strong>{{ questions|length }}</strong> questions answered.</p>
+            <p class="text-muted">You cannot change your answers after submission.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="document.getElementById('examForm').submit()">
+                    Yes, Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// =============================================
+// EXAM TIMER
+// =============================================
+let remainingSeconds = {{ remaining_seconds }};
+const totalSeconds   = remainingSeconds;
+
+function updateTimer() {
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+    const display = `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+    document.getElementById('timer').textContent = display;
+
+    const timerBlock = document.getElementById('timer-block');
+    if (remainingSeconds <= 60) {
+        timerBlock.classList.add('timer-danger');
+    } else if (remainingSeconds <= 300) {
+        timerBlock.classList.add('timer-warning');
+    }
+
+    if (remainingSeconds <= 0) {
+        // Auto-submit when time runs out
+        document.getElementById('examForm').submit();
+        return;
+    }
+    remainingSeconds--;
+}
+
+// Start the timer immediately and tick every second
+updateTimer();
+setInterval(updateTimer, 1000);
+
+// =============================================
+// QUESTION NAVIGATOR
+// =============================================
+const answeredSet = new Set();
+const totalQ = {{ questions|length }};
+
+function markAnswered(questionId) {
+    answeredSet.add(questionId);
+    const navBtn = document.getElementById(`nav_${questionId}`);
+    if (navBtn) navBtn.classList.add('nav-answered');
+    document.getElementById('answered-count').textContent = answeredSet.size;
+}
+
+function selectOption(questionId, letter) {
+    // Visual highlight selected option
+    const options = ['A','B','C','D'];
+    options.forEach(opt => {
+        document.getElementById(`label_${questionId}_${opt}`)?.classList.remove('selected');
+    });
+    document.getElementById(`label_${questionId}_${letter}`)?.classList.add('selected');
+}
+
+function scrollToQuestion(questionId) {
+    const el = document.getElementById(`q${questionId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// =============================================
+// SUBMIT CONFIRM MODAL
+// =============================================
+function confirmSubmit() {
+    document.getElementById('modal-answered').textContent = answeredSet.size;
+    document.getElementById('confirmModal').style.display = 'flex';
+}
+function closeModal() {
+    document.getElementById('confirmModal').style.display = 'none';
+}
+
+// Warn before accidental page refresh
+window.onbeforeunload = function() {
+    return "Are you sure you want to leave? Your exam progress may be lost!";
+};
+// Don't warn on actual form submission
+document.getElementById('examForm').addEventListener('submit', function() {
+    window.onbeforeunload = null;
+});
+</script>
+{% endblock %}

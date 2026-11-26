@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Welcome — EduExam Pro{% endblock %}
+
+{% block content %}
+<div class="landing-root">
+
+    <!-- NAV -->
+    <nav class="land-nav">
+        <div class="land-nav-inner">
+            <div class="land-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>EduExam <strong>Pro</strong></span>
+            </div>
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Portal</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="land-hero">
+        <div class="hero-bg-blur"></div>
+        <div class="hero-content">
+            <div class="hero-chip"><i class="fas fa-shield-alt"></i> Secure Online Examination System</div>
+            <h1>Conduct Exams<br><span class="gradient-text">Smarter & Safer</span></h1>
+            <p>A powerful, modern exam portal for colleges. Students appear for MCQ tests online, get instant results, and track their progress — all in one secure place.</p>
+            <div class="hero-ctas">
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-xl">
+                    <i class="fas fa-sign-in-alt"></i> Login to Portal
+                </a>
+            </div>
+
+            <!-- Feature pills -->
+            <div class="hero-pills">
+                <span><i class="fas fa-clock"></i> Live Timer</span>
+                <span><i class="fas fa-bolt"></i> Instant Results</span>
+                <span><i class="fas fa-lock"></i> Secure Login</span>
+                <span><i class="fas fa-mobile-alt"></i> Mobile Ready</span>
+                <span><i class="fas fa-chart-bar"></i> Analytics</span>
+            </div>
+        </div>
+
+        <!-- DASHBOARD PREVIEW MOCKUP -->
+        <div class="hero-mockup">
+            <div class="mockup-window">
+                <div class="mockup-topbar">
+                    <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                    <span class="mockup-url">eduexam.college.edu</span>
+                </div>
+                <div class="mockup-body">
+                    <div class="mockup-sidebar">
+                        <div class="ms-logo"><i class="fas fa-graduation-cap"></i></div>
+                        <div class="ms-item active"><i class="fas fa-th-large"></i></div>
+                        <div class="ms-item"><i class="fas fa-file-alt"></i></div>
+                        <div class="ms-item"><i class="fas fa-users"></i></div>
+                        <div class="ms-item"><i class="fas fa-chart-bar"></i></div>
+                    </div>
+                    <div class="mockup-content">
+                        <div class="mc-header">
+                            <div class="mc-title">Dashboard</div>
+                            <div class="mc-chip">Admin</div>
+                        </div>
+                        <div class="mc-stats">
+                            <div class="mc-stat blue"><div>248</div><small>Students</small></div>
+                            <div class="mc-stat green"><div>12</div><small>Tests</small></div>
+                            <div class="mc-stat purple"><div>1.4k</div><small>Attempts</small></div>
+                        </div>
+                        <div class="mc-bars">
+                            <div class="mc-bar" style="height:60%"></div>
+                            <div class="mc-bar" style="height:80%"></div>
+                            <div class="mc-bar" style="height:45%"></div>
+                            <div class="mc-bar" style="height:90%"></div>
+                            <div class="mc-bar" style="height:65%"></div>
+                            <div class="mc-bar" style="height:75%"></div>
+                            <div class="mc-bar" style="height:55%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="land-features">
+        <div class="features-inner">
+            <div class="section-eyebrow">Everything You Need</div>
+            <h2 class="section-h2">Built for Modern<br>College Examinations</h2>
+
+            <div class="feat-grid">
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)"><i class="fas fa-lock"></i></div>
+                    <h3>Secure Authentication</h3>
+                    <p>PBKDF2 password hashing, session isolation, role-based access control.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)"><i class="fas fa-stopwatch"></i></div>
+                    <h3>Live Exam Timer</h3>
+                    <p>Countdown timer with auto-submit when time runs out. No cheating possible.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)"><i class="fas fa-bolt"></i></div>
+                    <h3>Instant Evaluation</h3>
+                    <p>Marks calculated automatically on submission. Zero manual work.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)"><i class="fas fa-chart-pie"></i></div>
+                    <h3>Result Analytics</h3>
+                    <p>Grade reports, leaderboards, and detailed per-question review.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#fa709a,#fee140)"><i class="fas fa-users-cog"></i></div>
+                    <h3>Admin Panel</h3>
+                    <p>Full control over students, tests, questions, and exam schedules.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)"><i class="fas fa-mobile-alt"></i></div>
+                    <h3>Mobile Friendly</h3>
+                    <p>Works perfectly on phones, tablets, and computers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CREDENTIALS SECTION -->
+    <section class="land-creds">
+        <div class="creds-card">
+            <div class="creds-left">
+                <h2>Try the Demo</h2>
+                <p>Use these credentials to explore the portal right now.</p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-xl">
+                    <i class="fas fa-arrow-right"></i> Open Portal
+                </a>
+            </div>
+            <div class="creds-right">
+                <div class="cred-box admin-box">
+                    <div class="cred-label"><i class="fas fa-shield-alt"></i> Admin / Teacher</div>
+                    <div class="cred-row"><span>ID</span><code>ADMIN001</code></div>
+                    <div class="cred-row"><span>Password</span><code>Admin@123</code></div>
+                </div>
+                <div class="cred-box student-box">
+                    <div class="cred-label"><i class="fas fa-user-graduate"></i> Student</div>
+                    <div class="cred-row"><span>ID</span><code>STU001</code></div>
+                    <div class="cred-row"><span>Password</span><code>Student@123</code></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="land-footer">
+        <p><i class="fas fa-graduation-cap"></i> EduExam Pro — College Examination Portal &copy; 2024</p>
+    </footer>
+</div>
+{% endblock %}

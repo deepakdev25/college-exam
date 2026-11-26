@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Manage Tests - Admin{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>📝 Test Management</h1>
+            <p class="text-muted">Create and manage examination tests</p>
+        </div>
+        <a href="{{ url_for('create_test') }}" class="btn btn-primary">➕ Create New Test</a>
+    </div>
+
+    {% if tests %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Test Title</th>
+                    <th>Subject</th>
+                    <th>Questions</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Schedule</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in tests %}
+                <tr>
+                    <td><strong>{{ test.title }}</strong></td>
+                    <td>{{ test.subject }}</td>
+                    <td>
+                        <span class="badge {% if test.questions|length > 0 %}badge-active{% else %}badge-fail{% endif %}">
+                            {{ test.questions|length }} Q
+                        </span>
+                    </td>
+                    <td>{{ test.duration_min }} min</td>
+                    <td>
+                        <span class="status-badge status-{{ test.status().lower() }}">
+                            {{ test.status() }}
+                        </span>
+                    </td>
+                    <td>
+                        <small>
+                            {{ test.start_time.strftime('%d %b, %I:%M %p') }}<br>
+                            → {{ test.end_time.strftime('%d %b, %I:%M %p') }}
+                        </small>
+                    </td>
+                    <td class="actions-cell">
+                        <a href="{{ url_for('manage_questions', test_id=test.id) }}"
+                           class="btn btn-sm btn-outline" title="Manage Questions">📋 Questions</a>
+
+                        <a href="{{ url_for('publish_test', test_id=test.id) }}"
+                           class="btn btn-sm {% if test.is_published %}btn-warning{% else %}btn-success{% endif %}"
+                           onclick="return confirm('{% if test.is_published %}Unpublish{% else %}Publish{% endif %} this test?')">
+                            {% if test.is_published %}📤 Unpublish{% else %}📢 Publish{% endif %}
+                        </a>
+
+                        <a href="{{ url_for('edit_test', test_id=test.id) }}"
+                           class="btn btn-sm btn-outline" title="Edit Test">✏️</a>
+
+                        <a href="{{ url_for('test_results', test_id=test.id) }}"
+                           class="btn btn-sm btn-outline" title="View Results">📊</a>
+
+                        <a href="{{ url_for('delete_test', test_id=test.id) }}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Delete this test? This will delete ALL questions and student results for it. This cannot be undone!')">
+                            🗑️
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>No Tests Created</h3>
+        <p>Create your first test to get started.</p>
+        <a href="{{ url_for('create_test') }}" class="btn btn-primary">Create Test →</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

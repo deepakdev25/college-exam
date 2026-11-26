@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Login — EduExam Pro{% endblock %}
+
+{% block content %}
+<div class="login-root">
+    <!-- Left Panel -->
+    <div class="login-left">
+        <div class="login-left-content">
+            <div class="login-brand">
+                <i class="fas fa-graduation-cap"></i>
+                <span>EduExam <strong>Pro</strong></span>
+            </div>
+            <h1>Welcome Back!</h1>
+            <p>Sign in to access your examination portal. Secure, fast and reliable.</p>
+
+            <div class="login-features">
+                <div class="lf-item"><i class="fas fa-shield-alt"></i><span>Encrypted & Secure</span></div>
+                <div class="lf-item"><i class="fas fa-bolt"></i><span>Instant Results</span></div>
+                <div class="lf-item"><i class="fas fa-clock"></i><span>Auto Logout on Inactivity</span></div>
+                <div class="lf-item"><i class="fas fa-mobile-alt"></i><span>Works on All Devices</span></div>
+            </div>
+        </div>
+        <div class="login-left-blur1"></div>
+        <div class="login-left-blur2"></div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="login-right">
+        <div class="login-card">
+            <div class="login-card-header">
+                <div class="login-avatar"><i class="fas fa-user-circle"></i></div>
+                <h2>Sign In</h2>
+                <p>Enter your credentials to continue</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}" class="login-form">
+                <div class="field-group">
+                    <label>Student / Admin ID</label>
+                    <div class="field-wrap">
+                        <i class="fas fa-id-badge field-icon"></i>
+                        <input type="text" name="student_id" id="student_id"
+                               placeholder="e.g. STU001 or ADMIN001"
+                               required autocomplete="username" maxlength="20">
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label>Password</label>
+                    <div class="field-wrap">
+                        <i class="fas fa-lock field-icon"></i>
+                        <input type="password" name="password" id="password"
+                               placeholder="Enter your password"
+                               required autocomplete="current-password">
+                        <button type="button" class="eye-btn" onclick="togglePwd()">
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+
+            <div class="login-hint">
+                <i class="fas fa-info-circle"></i>
+                Session auto-expires after 30 minutes of inactivity
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePwd() {
+    const inp = document.getElementById('password');
+    const icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        inp.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+</script>
+{% endblock %}

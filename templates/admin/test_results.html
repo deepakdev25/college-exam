@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ test.title }} - Results{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>📊 {{ test.title }} - Results</h1>
+            <p class="text-muted">{{ test.subject }} | {{ attempts|length }} submissions</p>
+        </div>
+        <a href="{{ url_for('admin_results') }}" class="btn btn-outline">← All Results</a>
+    </div>
+
+    {% if attempts %}
+    <!-- Leaderboard Style -->
+    <div class="leaderboard-header">
+        <span>🏆 Leaderboard (sorted by score)</span>
+        <span>Total Marks: {{ test.total_marks }}</span>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Student Name</th>
+                    <th>Student ID</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attempt in attempts %}
+                <tr {% if loop.index == 1 %}class="rank-gold"{% elif loop.index == 2 %}class="rank-silver"{% elif loop.index == 3 %}class="rank-bronze"{% endif %}>
+                    <td>
+                        {% if loop.index == 1 %}🥇
+                        {% elif loop.index == 2 %}🥈
+                        {% elif loop.index == 3 %}🥉
+                        {% else %}{{ loop.index }}
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ attempt.student.name }}</strong></td>
+                    <td><code>{{ attempt.student.student_id }}</code></td>
+                    <td>{{ attempt.score }}/{{ attempt.total_marks }}</td>
+                    <td>{{ attempt.percentage() }}%</td>
+                    <td><span class="grade-badge grade-{{ attempt.grade() }}">{{ attempt.grade() }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <h3>No Submissions Yet</h3>
+        <p>No students have submitted this test yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

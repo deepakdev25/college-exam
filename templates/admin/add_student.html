@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Add Student - Admin{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>➕ Add New Student</h1>
+            <p class="text-muted">Create a new student account</p>
+        </div>
+        <a href="{{ url_for('manage_students') }}" class="btn btn-outline">← Back</a>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('add_student') }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="student_id">Student ID <span class="required">*</span></label>
+                    <input type="text" id="student_id" name="student_id"
+                           placeholder="e.g. STU002" required maxlength="20"
+                           style="text-transform:uppercase">
+                    <small class="form-hint">Unique ID for login (e.g. STU002, 2024CS001)</small>
+                </div>
+                <div class="form-group">
+                    <label for="name">Full Name <span class="required">*</span></label>
+                    <input type="text" id="name" name="name"
+                           placeholder="Enter student's full name" required maxlength="100">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">Email Address <span class="required">*</span></label>
+                    <input type="email" id="email" name="email"
+                           placeholder="student@college.edu" required maxlength="120">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password <span class="required">*</span></label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Minimum 6 characters" required minlength="6">
+                    <small class="form-hint">Student will use this to login</small>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('manage_students') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">➕ Add Student</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

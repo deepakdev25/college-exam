@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - College Exam Portal{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>👨‍💼 Admin Dashboard</h1>
+            <p class="text-muted">Welcome, {{ current_user.name }}! Manage your examination portal.</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon">🧑‍🎓</div>
+            <div class="stat-number">{{ total_students }}</div>
+            <div class="stat-label">Total Students</div>
+            <a href="{{ url_for('manage_students') }}" class="stat-link">Manage →</a>
+        </div>
+        <div class="stat-card stat-green">
+            <div class="stat-icon">📝</div>
+            <div class="stat-number">{{ total_tests }}</div>
+            <div class="stat-label">Total Tests</div>
+            <a href="{{ url_for('manage_tests') }}" class="stat-link">Manage →</a>
+        </div>
+        <div class="stat-card stat-purple">
+            <div class="stat-icon">📊</div>
+            <div class="stat-number">{{ total_attempts }}</div>
+            <div class="stat-label">Test Attempts</div>
+            <a href="{{ url_for('admin_results') }}" class="stat-link">View →</a>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <section class="section">
+        <h2 class="section-heading">⚡ Quick Actions</h2>
+        <div class="quick-actions">
+            <a href="{{ url_for('add_student') }}" class="action-btn">
+                <span class="action-icon">➕</span>
+                <span>Add Student</span>
+            </a>
+            <a href="{{ url_for('create_test') }}" class="action-btn">
+                <span class="action-icon">📝</span>
+                <span>Create Test</span>
+            </a>
+            <a href="{{ url_for('manage_students') }}" class="action-btn">
+                <span class="action-icon">👥</span>
+                <span>All Students</span>
+            </a>
+            <a href="{{ url_for('admin_results') }}" class="action-btn">
+                <span class="action-icon">📊</span>
+                <span>All Results</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Recent Tests -->
+    <div class="dashboard-two-col">
+        <section class="section">
+            <h2 class="section-heading">📋 Recent Tests</h2>
+            {% if recent_tests %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Title</th><th>Subject</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for test in recent_tests %}
+                        <tr>
+                            <td><strong>{{ test.title }}</strong></td>
+                            <td>{{ test.subject }}</td>
+                            <td>
+                                <span class="status-badge status-{{ test.status().lower() }}">
+                                    {{ test.status() }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('manage_questions', test_id=test.id) }}" class="btn btn-sm btn-outline">Questions</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No tests yet. <a href="{{ url_for('create_test') }}">Create one →</a></p>
+            {% endif %}
+        </section>
+
+        <!-- Recent Attempts -->
+        <section class="section">
+            <h2 class="section-heading">🏆 Recent Submissions</h2>
+            {% if recent_attempts %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Student</th><th>Test</th><th>Score</th><th>Grade</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in recent_attempts %}
+                        <tr>
+                            <td>{{ attempt.student.name }}</td>
+                            <td>{{ attempt.test.title[:20] }}...</td>
+                            <td>{{ attempt.score }}/{{ attempt.total_marks }}</td>
+                            <td>
+                                <span class="grade-badge grade-{{ attempt.grade() }}">{{ attempt.grade() }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No submissions yet.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
